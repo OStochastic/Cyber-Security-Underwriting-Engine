@@ -1,0 +1,47 @@
+{
+  "company": {
+    "company_name": "Legacy Industri AB",
+    "primary_domain": "legacyindustri.se",
+    "additional_domains": [],
+    "industry": "manufacturing",
+    "nace_code": "25.11",
+    "annual_revenue": "140000000",
+    "currency": "SEK",
+    "employee_count": 210,
+    "country_code": "SE"
+  },
+  "controls": {
+    "identity": {
+      "mfa_on_email": true,
+      "mfa_on_vpn_remote": false,
+      "mfa_on_privileged_admin": false,
+      "sso_enforced": false,
+      "pam_deployed": false
+    },
+    "endpoint": {
+      "edr_deployed": false,
+      "edr_coverage_pct": 0,
+      "mdm_enforced": false
+    },
+    "backups": {
+      "has_backups": true,
+      "offline_or_immutable_backups": false,
+      "restore_test_frequency": "never",
+      "rto_hours": 72
+    },
+    "patching": {
+      "critical_patch_cadence": "ad_hoc",
+      "automated_vuln_scanning": false,
+      "eol_systems_in_production": true
+    },
+    "governance": {
+      "incident_response_plan": false,
+      "annual_security_training": false,
+      "cyber_claims_last_3_years": 1
+    }
+  },
+  "coverage": {
+    "requested_limit": "20000000",
+    "requested_deductible": "100000"
+  }
+}

@@ -1,0 +1,75 @@
+ruleset_version: "1.0.0"
+default_currency: "SEK"
+
+weights:
+  technical: 0.45
+  controls: 0.55
+  max_discrepancy_penalty: 10.0
+
+technical_subweights:
+  network_exposure: 0.35
+  vulnerabilities_and_headers: 0.25
+  dns_email: 0.20
+  tls: 0.20
+
+control_subweights:
+  identity: 0.30
+  endpoint: 0.25
+  backups: 0.25
+  patching_and_governance: 0.20
+
+tier_thresholds:
+  tier_a_max: 24.99
+  tier_b_max: 49.99
+  tier_c_max: 69.99
+  auto_decline_above: null
+
+hard_stops:
+  no_mfa_admin_or_vpn: "decline"
+  exposed_rdp_or_smb: "decline"
+  no_offline_backups_and_no_edr: "decline"
+  exposed_kev_or_critical_cve: "refer"
+  eol_systems_with_exposure: "refer"
+
+pricing:
+  # Base annual premiums in SEK by upper bound of annual revenue (null = unbounded top band)
+  revenue_bands_sek:
+    - max_revenue: "25000000"
+      base_premium: "35000"
+    - max_revenue: "100000000"
+      base_premium: "65000"
+    - max_revenue: "500000000"
+      base_premium: "125000"
+    - max_revenue: "2000000000"
+      base_premium: "240000"
+    - max_revenue: null
+      base_premium: "420000"
+
+  # Approximate FX rates to convert application currency into SEK for base band lookup, then back
+  fx_to_sek:
+    sek: "1.0"
+    eur: "11.40"
+    usd: "10.60"
+
+  industry_multipliers:
+    finance: "1.35"
+    healthcare: "1.30"
+    technology: "1.15"
+    energy_utilities: "1.30"
+    retail: "1.05"
+    professional_services: "1.00"
+    manufacturing: "0.95"
+    public_sector: "1.10"
+    other: "1.05"
+
+  # Linear interpolation anchors: risk score -> multiplier
+  risk_score_multiplier_min: "0.80"
+  risk_score_multiplier_max: "2.10"
+
+  # Reference limit (10M SEK) and deductible (100k SEK) for scaling factors
+  reference_limit_sek: "10000000"
+  reference_deductible_sek: "100000"
+  min_limit_factor: "0.65"
+  max_limit_factor: "3.50"
+  min_deductible_factor: "0.75"
+  max_deductible_factor: "1.20"

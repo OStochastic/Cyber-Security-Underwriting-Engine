@@ -1,0 +1,47 @@
+{
+  "company": {
+    "company_name": "Svea Secure AB",
+    "primary_domain": "sveasecure.se",
+    "additional_domains": [],
+    "industry": "technology",
+    "nace_code": "62.01",
+    "annual_revenue": "85000000",
+    "currency": "SEK",
+    "employee_count": 85,
+    "country_code": "SE"
+  },
+  "controls": {
+    "identity": {
+      "mfa_on_email": true,
+      "mfa_on_vpn_remote": true,
+      "mfa_on_privileged_admin": true,
+      "sso_enforced": true,
+      "pam_deployed": true
+    },
+    "endpoint": {
+      "edr_deployed": true,
+      "edr_coverage_pct": 98,
+      "mdm_enforced": true
+    },
+    "backups": {
+      "has_backups": true,
+      "offline_or_immutable_backups": true,
+      "restore_test_frequency": "quarterly",
+      "rto_hours": 8
+    },
+    "patching": {
+      "critical_patch_cadence": "within7d",
+      "automated_vuln_scanning": true,
+      "eol_systems_in_production": false
+    },
+    "governance": {
+      "incident_response_plan": true,
+      "annual_security_training": true,
+      "cyber_claims_last_3_years": 0
+    }
+  },
+  "coverage": {
+    "requested_limit": "15000000",
+    "requested_deductible": "150000"
+  }
+}

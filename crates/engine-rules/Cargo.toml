@@ -1,0 +1,10 @@
+[package]
+name = "engine-rules"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+chrono = { workspace = true }
+engine-core = { path = "../engine-core" }
+rust_decimal = { workspace = true }
+uuid = { workspace = true }

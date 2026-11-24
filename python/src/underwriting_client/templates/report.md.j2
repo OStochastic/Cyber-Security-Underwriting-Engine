@@ -1,0 +1,113 @@
+# Cyber Underwriting Report — {{ decision.company_name }}
+
+- **Assessment ID:** `{{ decision.assessment_id }}`
+- **Scan ID:** `{{ decision.scan_id }}`
+- **Target Domain:** `{{ decision.target_domain }}`
+- **Assessed At:** {{ decision.assessed_at.strftime("%Y-%m-%d %H:%M:%S UTC") }}
+- **Ruleset:** `v{{ decision.ruleset_version }}` (`{{ decision.ruleset_hash[:12] }}...`)
+
+---
+
+## 1. Executive Summary
+
+| Metric | Value |
+| :--- | :--- |
+| **Decision Status** | **{{ decision_label }}** |
+| **Risk Tier** | **{{ tier_label }}** |
+| **Combined Risk Score** | **{{ "%.2f"|format(decision.scores.combined_risk_score) }} / 100** *(lower is safer)* |
+| **Technical Score ({{ (decision.scores.technical_weight * 100)|int }}%)** | {{ "%.2f"|format(decision.scores.technical_score) }} / 100 |
+| **Internal Controls Score ({{ (decision.scores.controls_weight * 100)|int }}%)** | {{ "%.2f"|format(decision.scores.controls_score) }} / 100 |
+| **Discrepancy Penalty** | +{{ "%.2f"|format(decision.scores.discrepancy_penalty) }} |
+{% if decision.pricing %}
+| **Indicative Annual Premium** | **{{ "{:,.2f}".format(decision.pricing.indicative_annual_premium) }} {{ decision.pricing.currency.value }}** |
+{% else %}
+| **Indicative Annual Premium** | *Not Quoted (Declined / Hard Stop)* |
+{% endif %}
+
+---
+
+## 2. Hard Stops & Referral Triggers
+{% if decision.hard_stops %}
+| Rule ID | Action | Source | Trigger | Evidence | Required Remediation |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+{% for hs in decision.hard_stops %}
+| `{{ hs.rule_id }}` | **{{ hs.action.value|upper }}** | {{ hs.source.value }} | {{ hs.title }} | {{ hs.evidence }} | {{ hs.remediation }} |
+{% endfor %}
+{% else %}
+No hard stops or knock-out triggers detected.
+{% endif %}
+
+---
+
+## 3. Questionnaire vs. External Telemetry Discrepancies
+{% if decision.discrepancies %}
+| ID | Penalty | Finding | Claimed Control | Observed External Signal | Underwriter Note |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+{% for d in decision.discrepancies %}
+| `{{ d.discrepancy_id }}` | +{{ "%.1f"|format(d.penalty_points) }} | {{ d.title }} | {{ d.claimed_control }} | {{ d.observed_finding }} | {{ d.underwriter_note }} |
+{% endfor %}
+{% else %}
+No discrepancies detected between questionnaire attestations and observed external telemetry.
+{% endif %}
+
+---
+
+## 4. Risk Subscore Breakdown
+
+| Domain | Subcategory | Risk Score (0–100) |
+| :--- | :--- | ---: |
+| Technical | Network Exposure | {{ "%.2f"|format(decision.scores.technical_subscores.network_exposure) }} |
+| Technical | Vulnerabilities & HTTP Headers | {{ "%.2f"|format(decision.scores.technical_subscores.vulnerabilities_and_headers) }} |
+| Technical | DNS & Email Authentication | {{ "%.2f"|format(decision.scores.technical_subscores.dns_email) }} |
+| Technical | TLS & Certificates | {{ "%.2f"|format(decision.scores.technical_subscores.tls) }} |
+| Internal Controls | Identity & MFA | {{ "%.2f"|format(decision.scores.control_subscores.identity) }} |
+| Internal Controls | Endpoint (EDR & MDM) | {{ "%.2f"|format(decision.scores.control_subscores.endpoint) }} |
+| Internal Controls | Backups & Resilience | {{ "%.2f"|format(decision.scores.control_subscores.backups) }} |
+| Internal Controls | Patching & Governance | {{ "%.2f"|format(decision.scores.control_subscores.patching_and_governance) }} |
+
+---
+
+## 5. Risk Factor Rationale & Recommendations
+
+{% for factor in sorted_factors %}
+### [{{ factor.severity.value|upper }}] {{ factor.title }} (`{{ factor.factor_id }}`)
+- **Category / Source:** `{{ factor.category.value }}` / `{{ factor.source.value }}`
+- **Subcategory Risk Impact:** `{{ "+%.1f"|format(factor.impact_points) if factor.impact_points > 0 else "0.0 (strength)" }}`
+- **Evidence:** {{ factor.evidence }}
+- **Rationale:** {{ factor.rationale }}
+{% if factor.recommendation %}
+- **Recommendation:** {{ factor.recommendation }}
+{% endif %}
+
+{% endfor %}
+---
+
+## 6. Indicative Pricing Breakdown
+{% if decision.pricing %}
+| Pricing Component | Value |
+| :--- | ---: |
+| Base Rate (Revenue Band) | {{ "{:,.2f}".format(decision.pricing.base_premium) }} {{ decision.pricing.currency.value }} |
+| Industry Multiplier | × {{ decision.pricing.industry_multiplier }} |
+| Risk Score Multiplier | × {{ decision.pricing.risk_score_multiplier }} |
+| Coverage Limit Factor | × {{ decision.pricing.limit_factor }} |
+| Deductible Factor | × {{ decision.pricing.deductible_factor }} |
+| **Indicative Annual Premium** | **{{ "{:,.2f}".format(decision.pricing.indicative_annual_premium) }} {{ decision.pricing.currency.value }}** |
+
+{% for note in decision.pricing.pricing_notes %}
+- {{ note }}
+{% endfor %}
+{% else %}
+No indicative quote generated because one or more mandatory hard stops resulted in a **Decline** decision.
+{% endif %}
+{% if decision.collection_warnings %}
+
+---
+
+## 7. Data Collection Warnings
+
+> Some passive telemetry sources returned warnings during collection; manual verification may be required.
+
+{% for w in decision.collection_warnings %}
+- **{{ w.provider }}** ({{"CRITICAL" if w.critical_source else "non-critical"}}): {{ w.message }}
+{% endfor %}
+{% endif %}
